@@ -149,5 +149,17 @@ scope limits, not oversights:
   `selfdestruct`; production would add `_disableInitializers()`.
 - No cross-chain relayer, no MEV commit-reveal entry pool, no upgradeability.
   Those are the obvious next layers on top of this core.
+- The deviation breaker re-baselines the reference price on every successful
+  copy, so it catches a single-trade gap past the budget, not a slow bleed: a
+  master trading frequently while price drifts a few bps under the budget each
+  trade never trips the deviation leg. Cumulative-drift protection (an epoch
+  reference re-based only on guardian reset, or a time-windowed cumulative cap)
+  is the named next layer; the cooperative drawdown leg covers cumulative loss
+  in the meantime.
+- The oracle is trusted. `copyTrade` reads it twice in one call (once to check
+  the breaker, once to re-baseline the reference price); a feed that could
+  return different values within a single transaction could split those reads.
+  A single cached read closes this, unnecessary under the trusted-oracle
+  assumption of this POC.
 
 Author: Fenix Return (github.com/Fexixreturn).
